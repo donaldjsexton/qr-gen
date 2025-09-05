@@ -2,8 +2,10 @@ import type { NextConfig } from 'next';
 
 const nextConfig: NextConfig = {
   experimental: {
-    turbo: true,
     webpackBuildWorker: true
+  },
+  turbo: {
+    // Enable Turbopack for faster builds
   },
   reactStrictMode: true,
   typescript: {
