@@ -6,7 +6,11 @@ export const metadata = {
   manifest: '/manifest.webmanifest',
   keywords: ['QR code', 'generator', 'logo', 'color', 'dynamic links', 'professional'],
   authors: [{ name: 'QR Generator Pro' }],
-  viewport: 'width=device-width, initial-scale=1',
+};
+
+export const viewport = {
+  width: 'device-width',
+  initialScale: 1,
   themeColor: '#0E1726',
 };
 

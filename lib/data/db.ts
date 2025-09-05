@@ -27,8 +27,8 @@ export async function upsertShortLink(row: {
 }) {
   await sql`
     insert into short_links (id, slug, target, enabled, tags, created_at, updated_at)
-    values (gen_random_uuid(), ${row.slug}, ${row.target}, ${row.enabled}, ${row.tags}, now(), now())
-    on conflict (slug) do update set target = excluded.target, enabled = excluded.enabled, tags = excluded.tags, updated_at = now()
+    values (gen_random_uuid(), ${row.slug}, ${row.target}, ${row.enabled}, ${JSON.stringify(row.tags || [])}, now(), now())
+    on conflict (slug) do update set target = excluded.target, enabled = excluded.enabled, tags = ${JSON.stringify(row.tags || [])}, updated_at = now()
   `;
 }
 

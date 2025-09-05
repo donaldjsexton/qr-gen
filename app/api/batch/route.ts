@@ -24,7 +24,7 @@ type Row = {
 export async function POST(req: NextRequest) {
   const body = await req.json();
   const rows = (body.rows as Row[]) || [];
-  const exportFmt = (body.export as 'svg' | 'png' | 'both') || 'svg';
+  const exportFmt = (body.export as 'svg' | 'png' | 'webp' | 'both') || 'svg';
 
   if (rows.length <= 50) {
     const files: Record<string, Uint8Array> = {};
@@ -57,7 +57,7 @@ export async function POST(req: NextRequest) {
       files[`${name}.txt`] = new TextEncoder().encode(`ecc=${ecc}\ncontrast=${meta.ratio.toFixed(2)}\nquiet_zone_modules=4\nmodule_size_mm=${((size/25.4)*96/300).toFixed(2)}\n`);
     }
     const zipped = await new Promise<Uint8Array>((resolve, reject) => zip(files, (err: any, data: any) => (err ? reject(err) : resolve(data))));
-    return new NextResponse(zipped, { headers: { 'content-type': 'application/zip', 'content-disposition': 'attachment; filename="batch.zip"' } });
+    return new NextResponse(Buffer.from(zipped), { headers: { 'content-type': 'application/zip', 'content-disposition': 'attachment; filename="batch.zip"' } });
   }
 
   return NextResponse.json({ job_id: 'stub' });

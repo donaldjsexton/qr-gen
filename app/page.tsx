@@ -55,32 +55,12 @@ export default function Page() {
   const c = contrastPass(dark, light);
   const effectiveEcc = autoEcc({ base: ecc, hasLogo, lowContrast: !c.pass, highDensity: estimatedModules > 40 });
   
-  // Validate module separation for morphed styles
-  const moduleSize = size / (result?.viewModules || 25);
-  const minSeparation = moduleSize * 0.15;
-  let separationOk = true;
-  let separationMessage = '';
-  
-  if (vectorState.moduleStyle === 'circle') {
-    const circleDiameter = Math.max(moduleSize * 0.85, moduleSize);
-    const actualSeparation = moduleSize - circleDiameter;
-    separationOk = actualSeparation >= minSeparation;
-    separationMessage = separationOk ? '' : `Circle too large - reduce to maintain ${minSeparation.toFixed(1)}px separation`;
-  } else if (vectorState.moduleStyle === 'rounded') {
-    const maxRounding = moduleSize * 0.35;
-    const actualRounding = Math.min(maxRounding, (moduleSize / 2) * adaptiveRounding);
-    separationOk = (moduleSize - actualRounding * 2) >= minSeparation;
-    separationMessage = separationOk ? '' : `Rounding too aggressive for density`;
-  }
-  
   // Auto-expand margin if silhouette would intrude on quiet zone
   let effectiveMargin = margin;
   if (vectorState.silhouetteSvg) {
     // Simple heuristic: if silhouette exists, ensure at least 6 modules margin
     effectiveMargin = Math.max(margin, 6);
   }
-  
-  const canExport = c.pass && separationOk;
   
   const generateOptions = useMemo(() => ({
     payload, 
@@ -98,6 +78,26 @@ export default function Page() {
   }), [payload, size, effectiveMargin, dark, light, effectiveEcc, adaptiveRounding, vectorState, logo]);
   
   const result = useMemo(() => generateQrSvg(generateOptions), [generateOptions]);
+  
+  // Validate module separation for morphed styles (after result is available)
+  const moduleSize = size / (result?.viewModules || 25);
+  const minSeparation = moduleSize * 0.15;
+  let separationOk = true;
+  let separationMessage = '';
+  
+  if (vectorState.moduleStyle === 'circle') {
+    const circleDiameter = Math.max(moduleSize * 0.85, moduleSize);
+    const actualSeparation = moduleSize - circleDiameter;
+    separationOk = actualSeparation >= minSeparation;
+    separationMessage = separationOk ? '' : `Circle too large - reduce to maintain ${minSeparation.toFixed(1)}px separation`;
+  } else if (vectorState.moduleStyle === 'rounded') {
+    const maxRounding = moduleSize * 0.35;
+    const actualRounding = Math.min(maxRounding, (moduleSize / 2) * adaptiveRounding);
+    separationOk = (moduleSize - actualRounding * 2) >= minSeparation;
+    separationMessage = separationOk ? '' : `Rounding too aggressive for density`;
+  }
+  
+  const canExport = c.pass && separationOk;
   const svg = result.svg;
 
   function downloadSvg() {

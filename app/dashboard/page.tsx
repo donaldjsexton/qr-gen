@@ -1,6 +1,9 @@
 import { listShortLinks, sql } from '@/lib/data/db';
 import { getHits } from '@/lib/data/kv';
 
+// Force dynamic rendering to prevent build-time database calls
+export const dynamic = 'force-dynamic';
+
 export default async function Dashboard() {
   const rows = await listShortLinks();
   const lastScan = await sql`select slug, max(ts) as last_ts from scan_events group by slug`;
